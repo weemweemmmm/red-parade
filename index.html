@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><title>ขบวนพาเหรดคณะสีแดง</title>
+<meta name="claude:search" content="ระบบจัดการขบวนพาเหรดคณะสีแดงภาษาไทย ออกแบบผังขบวนแบบลากวางอิสระหรือจัดเป็นแถว นักเรียนดูผัง เลือกตำแหน่ง และสมัครได้ หัวหน้าสีอนุมัติใบสมัครและดูรายชื่อสมาชิก หน้าตาโทนมืด ตัวอักษรพิกเซล หน้าแรกมีทหารขบวนสีแดงขยับได้ และมีตารางแข่งกีฬา">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600&family=Kanit:wght@600;800&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f6f3f2;--cd:#fff;--ink:#1c1416;--mu:#6f6468;--rd:#c1121f;--ln:#e5dcdd;--ok:#1f9d55;--wa:#d99a00;--gy:#8b8185;--bl:#1d6fd1;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#161113;--cd:#221a1d;--ink:#f4ecee;--mu:#a89a9f;--rd:#ef4455;--ln:#3a2d31;--ok:#3ec97c;--wa:#f0b429;--gy:#9a8f93;--bl:#5aa2ff;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#161113;--cd:#221a1d;--ink:#f4ecee;--mu:#a89a9f;--rd:#ef4455;--ln:#3a2d31;--ok:#3ec97c;--wa:#f0b429;--gy:#9a8f93;--bl:#5aa2ff;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 'IBM Plex Sans Thai','Noto Sans Thai',system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+header{background:#a30f1a;color:#fff;padding:16px 16px 0}
+.hd{max-width:1100px;margin:auto;display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;justify-content:space-between}
+h1{margin:0;font:700 21px/1.2 Kanit,sans-serif}
+.hd p{margin:2px 0 0;opacity:.85;font-size:13px}
+.tools{display:flex;gap:8px}
+.tools select,.tools button{background:#ffffff22;border:1px solid #ffffff55;color:#fff;border-radius:8px;padding:6px 10px}
+.tools option{color:#000}
+nav{max-width:1100px;margin:14px auto 0;display:flex;gap:4px;overflow-x:auto}
+nav button{background:none;border:0;color:#ffd9dc;padding:10px 14px;border-radius:10px 10px 0 0;cursor:pointer;white-space:nowrap}
+nav button.on{background:var(--bg);color:var(--rd);font-weight:600}
+main{max-width:1100px;margin:auto;padding:18px 14px 60px}
+:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
+.card{background:var(--cd);border:1px solid var(--ln);border-radius:14px;padding:16px;margin-bottom:14px}
+.bt{background:var(--rd);color:#fff;border:0;border-radius:10px;padding:9px 16px;cursor:pointer;font-weight:600}
+.bt.g{background:none;color:var(--ink);border:1px solid var(--ln)}
+.bt:disabled{opacity:.45;cursor:not-allowed}
+.ib{background:var(--cd);border:1px solid var(--ln);border-radius:8px;padding:3px 9px;cursor:pointer;font-size:13px}
+.ib.on{background:var(--rd);color:#fff;border-color:var(--rd)}
+.bar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-bottom:12px;color:var(--mu);font-size:13px}
+.lg span{display:inline-flex;align-items:center;gap:5px;margin-right:10px}
+.lg i{width:11px;height:11px;border-radius:50%;background:var(--sc)}
+.s-AVAILABLE{--sc:var(--ok)}.s-ALMOST_FULL{--sc:var(--wa)}.s-FULL{--sc:var(--rd)}.s-CLOSED{--sc:var(--gy)}.s-WAITING{--sc:#8a63d2}.s-MINE{--sc:var(--bl)}
+.pill{display:inline-block;font-size:12px;padding:2px 10px;border-radius:99px;border:1.5px solid var(--sc);color:var(--sc);font-weight:600;vertical-align:middle}
+.rows{display:grid;gap:14px}
+.row{background:var(--cd);border:1px solid var(--ln);border-radius:14px;padding:12px}
+.rl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+.rc{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.cw{display:grid;gap:4px;justify-items:center}
+.chip{border:1px solid var(--ln);border-left:6px solid var(--sc);background:var(--bg);border-radius:10px;padding:8px 12px;text-align:left;min-width:128px;display:grid;cursor:pointer}
+.chip b{font-size:12px;color:var(--mu)}.chip small{color:var(--sc);font-weight:600}
+.cvw{position:relative;left:50%;transform:translateX(-50%);width:calc(100vw - 28px);max-width:1400px;overflow:auto;height:62vh;border:1px solid var(--ln);border-radius:14px;background:var(--cd)}
+.cv{position:relative;width:1400px;height:640px;transform-origin:0 0}
+.cv.g{background-image:linear-gradient(var(--ln) 1px,transparent 1px),linear-gradient(90deg,var(--ln) 1px,transparent 1px);background-size:20px 20px}
+.nd{position:absolute;border:2px solid var(--sc);border-radius:12px;background:var(--cd);box-shadow:inset 0 7px 0 var(--c);padding-top:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;text-align:center;user-select:none}
+.build .nd{touch-action:none;cursor:grab}.nd.sel{outline:3px solid var(--bl)}
+.nd b{font-size:11px;color:var(--mu)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.pc{background:var(--cd);border:1px solid var(--ln);border-radius:14px;overflow:hidden;display:grid;text-align:left;padding:0;cursor:pointer}
+.pc .cov{height:120px;border-radius:0}.pc div:last-child{padding:12px}
+.cov{width:100%;max-height:220px;object-fit:cover;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:26px;height:140px}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.stats div{background:var(--cd);border:1px solid var(--ln);border-radius:12px;padding:12px}
+.stats b{display:block;font-size:28px;line-height:1.1;color:var(--rd)}.stats span{font-size:13px;color:var(--mu)}
+.br{display:grid;grid-template-columns:minmax(90px,170px) 1fr 46px;gap:8px;align-items:center;font-size:13px;margin:5px 0}
+.br i{display:block;height:10px;background:var(--ln);border-radius:9px;overflow:hidden}.br em{display:block;height:100%;background:var(--rd)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px;border-bottom:1px solid var(--ln);text-align:left}
+.tw{overflow-x:auto}
+.mu{color:var(--mu)}
+.ov{position:fixed;inset:0;background:#000a;display:flex;align-items:flex-end;justify-content:center;z-index:50;padding:0}
+@media(min-width:640px){.ov{align-items:center;padding:20px}}
+.md{background:var(--cd);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:20px}
+@media(min-width:640px){.md{border-radius:18px}}
+.md h3{margin:0 0 8px}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.fg .w{grid-column:1/-1}
+label{display:grid;gap:3px;font-size:13px;color:var(--mu)}
+input,select,textarea{background:var(--bg);border:1px solid var(--ln);border-radius:8px;padding:8px;width:100%}
+textarea{min-height:60px}input[type=color]{padding:2px;height:38px}
+.ac{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+.th{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.th img{width:64px;height:64px;object-fit:cover;border-radius:8px}.th span{position:relative}.th button{position:absolute;top:-4px;right:-4px;border-radius:50%;border:0;background:var(--rd);color:#fff;width:20px;height:20px;cursor:pointer}
+.ts{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#1c1416;color:#fff;padding:10px 18px;border-radius:10px;z-index:99;border-left:5px solid var(--ok)}.ts.bad{border-color:#ff5b6b}
+dl{margin:8px 0;display:grid;grid-template-columns:110px 1fr;gap:4px 10px}dt{color:var(--mu)}dd{margin:0}
+.sw{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px}
+@media(prefers-reduced-motion:no-preference){.md{animation:up .18s ease-out}@keyframes up{from{transform:translateY(24px);opacity:0}}}
+h2,h3,.big2,.stats b{font-family:Kanit,'IBM Plex Sans Thai',sans-serif}
+.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:28px;align-items:center;background:linear-gradient(135deg,#a30f1a,#6e0a12);color:#fff;border-radius:24px;padding:clamp(22px,5vw,48px);margin-bottom:18px}
+.hero h2{margin:0;font-size:clamp(36px,7vw,66px);line-height:1.08;font-weight:800}
+.lead{font-size:17px;max-width:34ch;opacity:.92;margin:14px 0 22px}
+.cta{display:flex;gap:10px;flex-wrap:wrap}
+.bt{border-radius:999px;padding:10px 22px}.bt.wh{background:#fff;color:#a30f1a}.bt.ol{background:none;border:2px solid #ffffffaa;color:#fff}
+.fm{display:grid;gap:12px;justify-items:center;padding:20px;background:#ffffff14;border-radius:18px}
+.fr{display:flex;gap:10px}.fr i{width:20px;height:20px;border-radius:50%;background:var(--sc);border:3px solid #ffffffd0}
+.fm span{font-size:13px;opacity:.85;text-align:center}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.big2{font-size:22px;font-weight:600;margin:4px 0}
+.stats.big b{font-size:42px}.card,.row,.pc,.stats div{border-radius:18px}
+@media(max-width:720px){.hero,.two{grid-template-columns:1fr}}
+main{padding-top:30px}
+nav{gap:2px;margin-top:8px}
+nav button{padding:9px 14px;font-size:14px;border-radius:0;background:none;color:#ffd9dc;border-bottom:3px solid transparent}
+nav button.on{background:none;color:#fff;font-weight:600;border-bottom-color:#fff}
+.card,.row,.pc,.stats div{border:0;box-shadow:0 1px 4px #3b0a0f14}
+.chip{border:0;border-left:5px solid var(--sc);min-width:110px}
+.ib{border:0;background:var(--cd);box-shadow:0 1px 3px #3b0a0f1f}.ib.on{background:var(--rd)}
+.bar{gap:8px 12px;margin-bottom:18px}
+.hero{padding:clamp(20px,4vw,36px)}.hero h2{font-size:clamp(32px,6vw,52px)}
+.fm{background:none;padding:0}.stats.big{display:none}
+h3{margin:0 0 6px;font-size:18px}
+.hero{background:#a30f1a}
+.hero,.fm{border-radius:10px}.card,.row,.pc,.stats div,.chip{border-radius:10px}
+.bt,.ib,input,select,textarea{border-radius:8px}
+.lead{font-size:16px}
+:root,:root[data-theme=light]{--bg:#0a0a0a;--cd:#141414;--ink:#fff;--mu:#9aa0a6;--ln:#262626;--rd:#ff4d5e;--ok:#3ec97c;--wa:#f0b429;--gy:#9a8f93;--bl:#5aa2ff;color-scheme:dark}
+body{background:#0a0a0a repeating-linear-gradient(0deg,#ffffff0a 0 1px,transparent 1px 3px);overflow-x:hidden}
+header{position:sticky;top:0;z-index:20;background:#0a0a0af2;backdrop-filter:blur(10px);border-bottom:1px solid #222}
+h1,.px{font-family:Silkscreen,monospace;font-weight:700;letter-spacing:.08em;text-transform:uppercase}h1{font-size:16px}
+.tools button{display:inline-flex;align-items:center}.tools select{background:#141414;border-color:#333}
+.authIdentity{font-size:13px;color:#d7d7d7}
+nav button{color:#9aa0a6}nav button.on{background:none;color:#fff;border-bottom-color:#d7f36a}
+.tools .authIdentity{color:#c8c8c8;font-size:13px}
+.tools #authButton{display:inline-flex;background:#d7f36a;color:#000;border:0;border-radius:8px;padding:7px 12px;font-weight:600;cursor:pointer}
+.card,.row,.pc,.stats div{background:#141414;border:1px solid #262626;border-radius:20px;box-shadow:none}
+.chip{background:#1b1b1b}
+.bt{background:#fff;color:#000;border-radius:999px;font-family:Kanit,sans-serif;font-weight:600;transition:transform .2s}.bt:hover{transform:translateY(-2px)}
+.bt.g,.bt.ol{background:#141414;color:#9aa0a6;border:1px solid #333}
+.ib{background:#1b1b1b;box-shadow:none}.ib.on{background:#d7f36a;color:#000}
+.fb{width:100vw;margin-left:calc(50% - 50vw)}
+.h2{position:relative;min-height:min(88vh,740px);display:grid;place-items:center;text-align:center;margin-top:-30px;overflow:hidden;background:linear-gradient(#2b050a,#6e0a12 62%,#12070a)}
+.h2::before{content:"";position:absolute;z-index:0;top:40%;left:50%;width:clamp(240px,36vw,410px);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle,#ff4d5e 0 18%,#b3121f 19% 62%,transparent 64%);animation:heroDisc 7s ease-in-out infinite}
+.hi{position:relative;z-index:1;padding:70px 16px 170px}
+.wm{font-size:clamp(88px,24vw,280px);line-height:.9;color:#fff;margin:0;text-shadow:6px 6px 0 #6e0a12}
+.hi .wm{animation:heroTitle .9s cubic-bezier(.2,.8,.2,1) both}
+.hi p{animation:heroRise .8s .18s cubic-bezier(.2,.8,.2,1) both}
+.hi .bt{animation:heroRise .8s .34s cubic-bezier(.2,.8,.2,1) both}
+@keyframes heroDisc{0%,100%{transform:translate(-50%,-50%) scale(.97);filter:drop-shadow(0 0 14px #ff4d5e22)}50%{transform:translate(-50%,-50%) scale(1.035);filter:drop-shadow(0 0 28px #ff4d5e55)}}
+@keyframes heroTitle{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes heroRise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.mc{position:absolute;left:0;right:0;bottom:22px;display:grid;gap:10px;justify-items:center}
+.mr{display:flex;gap:10px;animation:march 3s ease-in-out infinite alternate}
+.mk{width:18px;height:18px;background:var(--sc);box-shadow:0 0 0 3px #0005;animation:bob .6s steps(2) infinite}
+@keyframes bob{50%{transform:translateY(-6px)}}@keyframes march{from{transform:translateX(-26px)}to{transform:translateX(26px)}}
+.sec{padding:clamp(70px,12vw,140px) 16px;text-align:center}
+.mfh{font:800 clamp(34px,7vw,84px)/1.08 Kanit,sans-serif;margin:0 0 24px}.mfp{max-width:52ch;margin:auto;color:#9aa0a6;font-size:17px}
+.frame{max-width:960px;margin:0 auto;border-radius:28px;overflow:hidden;border:1px solid #262626;text-align:left}
+.ct{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:22px}
+.ctab{border-radius:999px;padding:9px 20px;background:#141414;color:#9aa0a6;border:2px solid transparent;cursor:pointer;font-family:Kanit,sans-serif}.ctab.on{border-color:#d7f36a;color:#fff}
+.ctp{max-width:460px;margin:auto;text-align:left;color:#9aa0a6}.ctp a{color:#fff;text-decoration:underline;cursor:pointer}
+.gl{display:grid;gap:16px;overflow-x:auto;padding:0 24px 20px;scrollbar-width:none}.gr{display:flex;gap:16px;width:max-content}.gr.o{margin-left:150px}
+.gc{position:relative;width:280px;height:360px;border-radius:24px;overflow:hidden;cursor:pointer;border:0;padding:0;text-align:left;color:#fff;background:#141414;transition:transform .25s}.gc:hover{transform:translateY(-6px)}
+.gc img,.gc .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .4s}.gc:hover img,.gc:hover .bg{transform:scale(1.06)}.gc .bg{display:grid;place-items:center;font-size:52px}
+.tag{position:absolute;top:12px;left:12px;background:#fff;color:#000;border-radius:999px;padding:3px 12px;font-size:11px}
+.cap{position:absolute;left:10px;right:10px;bottom:10px;background:#000a;backdrop-filter:blur(10px);border-radius:16px;padding:12px}.cap small{color:#9aa0a6;font-size:11px}.cap b{display:block;font-size:15px}.cap span{font-size:13px;color:#cfcfcf}
+.ft{padding:60px 24px 0;overflow:hidden}.ftl{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;color:#9aa0a6;font-size:14px}.ftl a{cursor:pointer;color:#fff}
+.ftw{font-size:30vw;line-height:.9;color:#fff;text-align:center;margin:30px 0 0}.fb2{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:18px 0;border-top:1px solid #222;color:#9aa0a6;font-size:13px}
+.socialFoot{position:relative;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;padding:24px 18px 30px;margin-top:8px;border-top:1px solid #262626;background:linear-gradient(105deg,#18140f,#181119 48%,#10191a);overflow:hidden}
+.socialFoot:before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:linear-gradient(180deg,#feda75,#fa7e1e,#d62976,#25f4ee);background-size:100% 200%;animation:socialHue 4s linear infinite}
+.committeeSection{padding-top:34px;padding-bottom:34px}
+.committeeHead{max-width:900px;margin:0 auto 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;text-align:left}
+.committeeHead h2{margin:0;font:600 24px Kanit,'IBM Plex Sans Thai',sans-serif}
+.committeeGrid{max-width:900px;margin:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;text-align:left}
+.committeeCard{overflow:hidden;border:1px solid #303030;border-radius:14px;background:#141414}
+.committeePhoto{aspect-ratio:4/3;background:radial-gradient(circle at 50% 35%,#4a1b22,#191316 70%);display:grid;place-items:center;overflow:hidden;color:#f4ecee}
+.committeePhoto img{width:100%;height:100%;object-fit:cover;display:block}
+.committeeEmpty{font:600 14px Kanit,'IBM Plex Sans Thai',sans-serif;color:#c6aab0}
+.committeeInfo{padding:14px}
+.committeeRole{display:block;color:#d7f36a;font-size:13px;margin-bottom:3px}
+.committeeName{font:600 18px Kanit,'IBM Plex Sans Thai',sans-serif}
+.committeeEdit{margin-top:16px}
+@media(max-width:640px){.committeeGrid{grid-template-columns:1fr}.committeePhoto{aspect-ratio:16/10}.committeeHead h2{font-size:21px}}
+.socialTitle{font:600 16px Kanit,'IBM Plex Sans Thai',sans-serif;color:#fff}
+.socialLinks{display:flex;gap:10px;flex-wrap:wrap}
+.socialLink{display:flex;align-items:center;gap:9px;padding:9px 14px;border:1px solid #343434;border-radius:10px;background:#1a1a1a;color:#fff;text-decoration:none;transition:transform .2s,border-color .2s,box-shadow .2s}
+.socialLink:hover{transform:translateY(-3px);border-color:#777;box-shadow:0 6px 22px #0008}
+.socialIcon{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;color:#fff;font-size:20px;font-weight:700;animation:socialBob 2.4s ease-in-out infinite}
+.socialIcon.ig{background:linear-gradient(145deg,#feda75,#fa7e1e 38%,#d62976 72%,#962fbf)}
+.socialIcon.tt{background:#080808;color:#25f4ee;text-shadow:2px 0 #fe2c55}
+.socialLink:nth-child(2) .socialIcon{animation-delay:.5s}
+@keyframes socialBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes socialHue{to{background-position:0 200%}}
+@media(max-width:520px){.socialFoot{align-items:flex-start}.socialLinks{width:100%}.socialLink{flex:1;justify-content:center}}
+@media(prefers-reduced-motion:reduce){.mr,.mk,.socialIcon,.socialFoot:before,.h2::before,.hi .wm,.hi p,.hi .bt{animation:none}.gc,.gc img,.gc .bg,.bt,.socialLink{transition:none}}
+</style></head><body>
+<header><div class="hd"><div><h1>ขบวนพาเหรดคณะสีแดง</h1><p id="sub"></p></div>
+<div class="tools"><span id="authIdentity" class="authIdentity">นักเรียน</span><button id="authButton" onclick="handleAuthButton()">เข้าสู่ระบบ</button></div></div>
+<nav id="nav"></nav></header>
+<main id="main"></main>
+<script>
+const K='parade-red-v1',CANVAS_WIDTH=1400,$=s=>document.querySelector(s);
+const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LOCAL_ACCOUNTS={admin:{username:'Admin',password:'0617912533',role:'admin'},president:{username:'Red',password:'123456',role:'president'},sportsHead:{username:'Head',password:'123456',role:'sportsHead'}};
+const LB={AVAILABLE:'ว่าง',ALMOST_FULL:'ใกล้เต็ม',FULL:'เต็มแล้ว',CLOSED:'ปิดรับสมัคร',WAITING:'รอเปิดรับ',MINE:'สมัครแล้ว'};
+const AL={PENDING:'รออนุมัติ',APPROVED:'อนุมัติแล้ว',REJECTED:'ไม่อนุมัติ',CANCELLED:'ยกเลิก'};
+const RN={student:'นักเรียน',leader:'หัวหน้าสี',president:'ประธาน',admin:'Admin',sportsHead:'เฮดกีฬา'};
+const TS=[['home','หน้าแรก'],['athletes','สมัครนักกีฬา'],['duty','เช็กหน้าที่'],['map','ผังขบวน'],['sp','กีฬา']];
+const TF=[['home','หน้าแรก'],['dash','แดชบอร์ด'],['build','จัดผัง'],['apps','ใบสมัคร'],['mem','สมาชิก'],['map','ผังขบวน'],['athletes','คัดนักกีฬา'],['duty','เช็กหน้าที่'],['sp','กีฬา'],['audit','ประวัติระบบ']];
+const HF=[['home','หน้าแรก'],['athletes','คัดนักกีฬา'],['duty','เช็กหน้าที่'],['sp','กีฬา'],['audit','ประวัติระบบ']];
+const DEFAULT_COMMITTEE=[{id:'president',title:'ประธาน',name:'',image:''},{id:'vice',title:'รองประธาน',name:'',image:''},{id:'sports',title:'หัวหน้ากีฬา',name:'',image:''},{id:'cheer',title:'หัวหน้าฝ่ายเชียร์',name:'',image:''},{id:'treasurer',title:'เหรัญญิก',name:'',image:''}];
+let S=load()||seed(),tab=null,hist=[],fut=[],zoom=1,grid=true,sel=null,Af='',Mq='',Mr='',selectedSport='',dutySid='',authUser=null,committeeProfiles=[],usingLocalAuth=false;
+S.committee=DEFAULT_COMMITTEE.map(member=>({...member,...(S.committee||[]).find(saved=>saved.id==member.id),id:member.id,title:member.title}));
+S.role='student';S.athleteApplications=S.athleteApplications||[];S.audit=S.audit||[];
+function uid(){return Math.random().toString(36).slice(2,9)}
+function load(){try{return JSON.parse(localStorage.getItem(K))}catch(e){return null}}
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){toast('พื้นที่จัดเก็บเต็ม ลองลดจำนวนรูป',1)}}
+function seed(){
+ const names=[['ป้ายคณะสี','ธงนำขบวน','พิธีกรขบวน'],['กลองใหญ่','กลองสแนร์','ฉาบ','แตรวง'],['นักเต้นนำ','นักเต้นเชียร์','เทพแห่งไฟ','พุ่มดอกไม้']];
+ const pos=[];names.forEach((r,i)=>r.forEach((n,j)=>pos.push({id:uid(),code:`R${i+1}-${j+1}`,name:n,row:i+1,order:j+1,x:40+j*150,y:40+i*130,w:130,h:90,rot:0,color:['#c1121f','#8e0e18','#e4572e'][i],cap:3+(j%3)*2,open:'open',duty:'เดินตามแถวให้ตรงและยิ้มตลอดขบวน',costume:'เสื้อสีแดง กางเกงดำ รองเท้าผ้าใบขาว',note:'',date:'',imgs:[]})));
+return{pos,rows:{1:'แถวหน้า',2:'แถวดนตรี',3:'แถวหลัง'},apps:[],athleteApplications:[],audit:[],log:[],mode:'free',role:'student',me:{},maxPer:1}}
+const pos=id=>S.pos.find(p=>p.id==id),act=s=>s=='PENDING'||s=='APPROVED';
+const used=p=>S.apps.filter(a=>a.pid==p.id&&act(a.status)).length;
+const appr=p=>S.apps.filter(a=>a.pid==p.id&&a.status=='APPROVED').length;
+const mineHas=p=>S.me.sid&&S.apps.some(a=>a.pid==p.id&&a.sid==S.me.sid&&act(a.status));
+function stk(p){if(mineHas(p))return'MINE';if(p.open=='closed')return'CLOSED';if(p.open=='wait')return'WAITING';const u=used(p);return u>=p.cap?'FULL':u/p.cap>=.8?'ALMOST_FULL':'AVAILABLE'}
+const pill=k=>`<span class="pill s-${k}">${LB[k]}</span>`;
+const rowNums=()=>[...new Set(S.pos.map(p=>p.row))].sort((a,b)=>a-b);
+const inRow=r=>S.pos.filter(p=>p.row==r).sort((a,b)=>a.order-b.order);
+const normAll=()=>rowNums().forEach(r=>inRow(r).forEach((p,i)=>p.order=i+1));
+const lg=m=>{S.log.unshift({t:Date.now(),m,by:RN[S.role]});S.log.length=Math.min(S.log.length,30)};
+function recordAudit(action,detail,actor){S.audit.unshift({id:uid(),t:Date.now(),actor:actor||authUser?.email||RN[S.role],role:RN[S.role],action,detail});S.audit.length=Math.min(S.audit.length,200)}
+const cur=()=>JSON.stringify({pos:S.pos,rows:S.rows});
+function snap(){hist.push(cur());if(hist.length>50)hist.shift();fut=[]}
+function undo(){if(!hist.length)return;fut.push(cur());Object.assign(S,JSON.parse(hist.pop()));save();render()}
+function redo(){if(!fut.length)return;hist.push(cur());Object.assign(S,JSON.parse(fut.pop()));save();render()}
+function theme(){const d=document.documentElement,dk=d.dataset.theme?d.dataset.theme=='dark':matchMedia('(prefers-color-scheme:dark)').matches;d.dataset.theme=dk?'light':'dark'}
+function modal(h){close();const d=document.createElement('div');d.className='ov';d.id='ov';d.innerHTML=`<div class="md" role="dialog" aria-modal="true">${h}</div>`;d.querySelectorAll('[onclick]').forEach(el=>{const handler=el.getAttribute('onclick');if(handler.includes('close()'))el.setAttribute('onclick',handler.replaceAll('close()','window.close()'))});d.onclick=e=>{if(e.target==d)close()};document.body.appendChild(d)}
+function close(){const o=$('#ov');o&&o.remove();confirmAction=null}
+function toast(m,bad){const t=document.createElement('div');t.className='ts'+(bad?' bad':'');t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
+let confirmAction=null;
+function confirmAsk(){const action=confirmAction;confirmAction=null;close();if(action)action()}
+function ask(m,fn){modal(`<p>${E(m)}</p><div class="ac"><button class="bt g" onclick="close()">ยกเลิก</button><button class="bt" onclick="confirmAsk()">ยืนยัน</button></div>`);confirmAction=fn}
+function renderAuthUi(){const identity=$('#authIdentity'),button=$('#authButton');if(!identity||!button)return;identity.textContent=authUser?`${RN[S.role]} · ${authUser.email}`:'นักเรียน';button.textContent=authUser?'ออกจากระบบ':'เข้าสู่ระบบ'}
+function handleAuthButton(){authUser?signOut():authDialog()}
+function loadCommittee(){committeeProfiles=S.committee;return committeeProfiles}
+function committeeSection(){const canEdit=authUser&&['admin','president'].includes(S.role);return`<section class="sec committeeSection"><div class="committeeHead"><h2>คณะกรรมการ</h2>${canEdit?'<button class="bt" onclick="editCommittee()">แก้ไขข้อมูล</button>':''}</div><div class="committeeGrid">${S.committee.map(member=>`<article class="committeeCard"><div class="committeePhoto">${member.image?`<img src="${member.image}" alt="รูป${E(member.title)}">`:'<span class="committeeEmpty">เพิ่มรูปสมาชิก</span>'}</div><div class="committeeInfo"><span class="committeeRole">${E(member.title)}</span><b class="committeeName">${E(member.name)||'ยังไม่ระบุชื่อ'}</b></div></article>`).join('')}</div></section>`}
+function editCommittee(){if(!authUser||!['admin','president'].includes(S.role))return toast('กรุณาเข้าสู่ระบบก่อน',1);modal(`<h3>แก้ไขข้อมูลคณะกรรมการ</h3><div class="fg">${S.committee.map(member=>`<label class="w">${E(member.title)}<input id="committeeName_${member.id}" value="${E(member.name)}" placeholder="ชื่อ-นามสกุล"></label><label class="w">รูป${E(member.title)}<input id="committeePhoto_${member.id}" type="file" accept="image/*">${member.image?`<img src="${member.image}" alt="รูปปัจจุบัน" style="width:72px;height:72px;object-fit:cover;border-radius:8px">`:''}</label>`).join('')}</div><div class="ac"><button class="bt g" onclick="close()">ยกเลิก</button><button class="bt" onclick="saveCommittee()">บันทึก</button></div>`)}
+async function saveCommittee(){if(!authUser||!['admin','president'].includes(S.role))return toast('กรุณาเข้าสู่ระบบก่อน',1);for(const member of S.committee){member.name=$(`#committeeName_${member.id}`).value.trim();const file=$(`#committeePhoto_${member.id}`).files[0];if(file)member.image=await rs(file)}save();loadCommittee();close();render();toast('บันทึกข้อมูลคณะกรรมการแล้ว')}
+function authDialog(){modal(`<h3>เข้าสู่ระบบคณะสี</h3><div class="fg"><label class="w">ชื่อผู้ใช้<input id="authUsername" autocomplete="username"></label><label class="w">รหัสผ่าน<input id="authPassword" type="password" autocomplete="current-password"></label></div><div class="ac"><button class="bt g" onclick="close()">ยกเลิก</button><button class="bt" onclick="signIn()">เข้าสู่ระบบ</button></div>`)}
+function signIn(){const username=$('#authUsername').value.trim(),password=$('#authPassword').value;if(!username||!password)return toast('กรอกชื่อผู้ใช้และรหัสผ่าน',1);const localAccount=Object.values(LOCAL_ACCOUNTS).find(a=>a.username.toLowerCase()==username.toLowerCase());if(!localAccount||password!==localAccount.password)return toast('เข้าสู่ระบบไม่สำเร็จ ตรวจสอบชื่อผู้ใช้และรหัสผ่าน',1);usingLocalAuth=true;authUser={email:localAccount.username};S.role=localAccount.role;close();render();toast('เข้าสู่ระบบแล้ว')}
+function signOut(){usingLocalAuth=false;authUser=null;S.role='student';render();toast('ออกจากระบบแล้ว')}
+const v=i=>$('#'+i).value.trim();
+const f=(i,l,x,t='text')=>`<label>${l}<input id="${i}" type="${t}" value="${E(x)}"></label>`;
+const chip=(p,ed)=>`<button class="chip s-${stk(p)}" onclick="${ed?`editPos('${p.id}')`:`detail('${p.id}')`}"><span>${E(p.name)}</span><small>${appr(p)}/${p.cap} คน</small></button>`;
+function rowsMap(ed){return`<div class="rows">`+rowNums().map(r=>`<div class="row"><div class="rl"><b>แถว ${r}</b><span class="mu">${E(S.rows[r]||'')}</span>${ed?`<button class="ib" onclick="rowName(${r})">เปลี่ยนชื่อ</button><button class="ib" onclick="mvRow(${r},-1)">ขึ้น</button><button class="ib" onclick="mvRow(${r},1)">ลง</button><button class="ib" onclick="addPos(${r})">เพิ่มช่อง</button><button class="ib" onclick="ask('ลบแถว ${r} พร้อมตำแหน่งและใบสมัครทั้งหมดในแถว?',()=>delRow(${r}))">ลบแถว</button>`:''}</div><div class="rc">${inRow(r).map(p=>`<div class="cw">${chip(p,ed)}${ed?`<div><button class="ib" onclick="mvPos('${p.id}',-1)">◀</button> <button class="ib" onclick="mvPos('${p.id}',1)">▶</button></div>`:''}</div>`).join('')}</div></div>`).join('')+`</div>`}
+function freeMap(ed){return`<div class="cvw ${ed?'build':''}"><div style="width:${CANVAS_WIDTH*zoom}px;height:${640*zoom}px"><div class="cv ${grid?'g':''}" style="transform:scale(${zoom})">${S.pos.map(p=>`<div class="nd s-${stk(p)} ${sel==p.id&&ed?'sel':''}" data-id="${p.id}" style="left:${p.x}px;top:${p.y}px;width:${p.w}px;height:${p.h}px;transform:rotate(${p.rot||0}deg);--c:${p.color}" ${ed?'':`onclick="detail('${p.id}')" role="button" tabindex="0"`}><b>${E(p.code)}</b>${E(p.name)}<small>${appr(p)}/${p.cap}</small></div>`).join('')}</div></div></div>`}
+const mapH=ed=>S.mode=='free'?freeMap(ed):rowsMap(ed);
+const legend=()=>`<div class="lg">${['AVAILABLE','ALMOST_FULL','FULL','CLOSED','WAITING','MINE'].map(k=>`<span class="s-${k}"><i></i>${LB[k]}</span>`).join('')}</div>`;
+document.addEventListener('pointerdown',e=>{const n=e.target.closest('.build .nd');if(!n)return;const p=pos(n.dataset.id),sx=e.clientX,sy=e.clientY,ox=p.x,oy=p.y;let mv=0;sel=p.id;n.setPointerCapture(e.pointerId);
+ const m=ev=>{const dx=(ev.clientX-sx)/zoom,dy=(ev.clientY-sy)/zoom;if(Math.abs(dx)+Math.abs(dy)>3)mv=1;if(mv){n.style.left=ox+dx+'px';n.style.top=oy+dy+'px'}};
+ const u=ev=>{n.removeEventListener('pointermove',m);n.removeEventListener('pointerup',u);if(mv){snap();const g=grid?10:1;p.x=Math.max(0,Math.round((ox+(ev.clientX-sx)/zoom)/g)*g);p.y=Math.max(0,Math.round((oy+(ev.clientY-sy)/zoom)/g)*g);save()}render();if(!mv)editPos(p.id)};
+ n.addEventListener('pointermove',m);n.addEventListener('pointerup',u)});
+function selA(fn){const p=pos(sel);if(!p)return toast('แตะเลือกตำแหน่งในผังก่อน',1);snap();fn(p);save();render()}
+function addPos(r){snap();r=r||(Math.max(0,...S.pos.map(p=>p.row))+1);const n=inRow(r).length+1;const p={id:uid(),code:`R${r}-${n}`,name:'ตำแหน่งใหม่',row:r,order:n,x:40+(n-1)*150,y:40+(r-1)*130,w:130,h:90,rot:0,color:'#c1121f',cap:3,open:'open',duty:'',costume:'',note:'',date:'',imgs:[]};S.pos.push(p);sel=p.id;save();render();editPos(p.id)}
+function delPos(id){snap();S.pos=S.pos.filter(p=>p.id!=id);S.apps=S.apps.filter(a=>a.pid!=id);normAll();sel=null;lg('ลบตำแหน่ง');save();render()}
+function dupPos(id){snap();const p=JSON.parse(JSON.stringify(pos(id)));p.id=uid();p.code+='-C';p.order+=1;p.x+=20;p.y+=20;S.pos.push(p);normAll();save();close();render();toast('คัดลอกตำแหน่งแล้ว')}
+function delRow(r){snap();const ids=S.pos.filter(p=>p.row==r).map(p=>p.id);S.pos=S.pos.filter(p=>p.row!=r);S.apps=S.apps.filter(a=>!ids.includes(a.pid));delete S.rows[r];lg('ลบแถว '+r);save();render()}
+function mvRow(r,d){const rs=rowNums(),j=rs.indexOf(r)+d;if(j<0||j>=rs.length)return;snap();const o=rs[j];S.pos.forEach(p=>{if(p.row==r)p.row=-1;else if(p.row==o)p.row=r});S.pos.forEach(p=>{if(p.row==-1)p.row=o});const t=S.rows[r];S.rows[r]=S.rows[o];S.rows[o]=t;save();render()}
+function mvPos(id,d){const p=pos(id),l=inRow(p.row),i=l.indexOf(p),q=l[i+d];if(!q)return;snap();[p.order,q.order]=[q.order,p.order];save();render()}
+function rowName(r){modal(`<h3>ชื่อแถว ${r}</h3>${f('rn','ชื่อแถว',S.rows[r]||'')}<div class="ac"><button class="bt g" onclick="close()">ยกเลิก</button><button class="bt" onclick="snap();S.rows[${r}]=v('rn');save();close();render()">บันทึก</button></div>`)}
+const rs=fl=>new Promise(r=>{const d=new FileReader;d.onload=()=>{const i=new Image;i.onload=()=>{const k=Math.min(1,480/i.width),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);r(c.toDataURL('image/jpeg',.7))};i.src=d.result};d.readAsDataURL(fl)});
+function editPos(id){const p=pos(id);modal(`<h3>รายละเอียดตำแหน่ง ${E(p.code)}</h3><div class="fg">${f('e_n','ชื่อตำแหน่ง',p.name)}${f('e_c','รหัสตำแหน่ง',p.code)}${f('e_r','แถวที่',p.row,'number')}${f('e_o','ลำดับในแถว',p.order,'number')}${f('e_k','จำนวนที่รับ',p.cap,'number')}<label>สถานะรับสมัคร<select id="e_s">${[['open','เปิดรับ'],['wait','รอเปิดรับ'],['closed','ปิดรับ']].map(([x,l])=>`<option value="${x}" ${p.open==x?'selected':''}>${l}</option>`).join('')}</select></label>${f('e_l','สีของตำแหน่ง',p.color,'color')}${f('e_d','วันนัดซ้อม',p.date||'','date')}<label class="w">หน้าที่ของผู้เข้าร่วม<textarea id="e_u">${E(p.duty)}</textarea></label><label class="w">ชุด ทรงผม รองเท้า และอุปกรณ์<textarea id="e_t">${E(p.costume)}</textarea></label><label class="w">หมายเหตุ<textarea id="e_m">${E(p.note)}</textarea></label><label class="w">เพิ่มรูปภาพ (เลือกได้หลายรูป)<input type="file" id="e_i" accept="image/*" multiple></label></div><div class="th">${(p.imgs||[]).map((s,i)=>`<span><img src="${s}" alt=""><button onclick="rmImg('${id}',${i})" aria-label="ลบรูป">×</button></span>`).join('')}</div><div class="ac"><button class="bt g" onclick="close()">ปิด</button><button class="bt g" onclick="dupPos('${id}')">คัดลอก</button><button class="bt g" onclick="ask('ลบตำแหน่งนี้และใบสมัครของตำแหน่งนี้?',()=>delPos('${id}'))">ลบ</button><button class="bt" onclick="savePos('${id}')">บันทึก</button></div>`)}
+function rmImg(id,i){snap();pos(id).imgs.splice(i,1);save();editPos(id)}
+async function savePos(id){const p=pos(id);snap();Object.assign(p,{name:v('e_n')||p.name,code:v('e_c')||p.code,row:Math.max(1,+v('e_r')||1),order:+v('e_o')||1,cap:Math.max(1,+v('e_k')||1),open:v('e_s'),color:$('#e_l').value,date:v('e_d'),duty:v('e_u'),costume:v('e_t'),note:v('e_m')});for(const fl of $('#e_i').files)p.imgs=(p.imgs||[]).concat(await rs(fl));normAll();lg('แก้ไขตำแหน่ง '+p.code);save();close();render();toast('บันทึกตำแหน่งแล้ว')}
+function setMode(m){if(m==S.mode)return;ask(m=='free'?'สลับเป็น Free Layout: ตำแหน่งจะแสดงตามพิกัดที่ลากไว้ ส่วนข้อมูลแถวยังอยู่ครบและกลับมาใช้ได้เมื่อสลับกลับ':'สลับเป็น Row Layout: ตำแหน่งจะแสดงตามแถวและลำดับ พิกัดที่ลากไว้ยังเก็บไว้ครบ ต้องการสลับหรือไม่?',()=>{S.mode=m;save();render()})}
+function detail(id){const p=pos(id),k=stk(p),ms=S.apps.filter(a=>a.pid==id&&a.status=='APPROVED'),ok=k=='AVAILABLE'||k=='ALMOST_FULL';modal(`${p.imgs&&p.imgs[0]?`<img class="cov" src="${p.imgs[0]}" alt="">`:`<div class="cov" style="background:${p.color}">${E(p.code)}</div>`}<div class="th">${(p.imgs||[]).slice(1).map(s=>`<img src="${s}" alt="">`).join('')}</div><h3>${E(p.name)} ${pill(k)}</h3><dl><dt>ตำแหน่ง</dt><dd>${E(p.code)}, แถว ${p.row} ลำดับ ${p.order}</dd><dt>ที่นั่ง</dt><dd>รับ ${p.cap} คน, สมัครแล้ว ${used(p)} คน, ว่าง ${Math.max(0,p.cap-used(p))}</dd><dt>หน้าที่</dt><dd>${E(p.duty)||'-'}</dd><dt>ชุดและอุปกรณ์</dt><dd>${E(p.costume)||'-'}</dd><dt>สีของตำแหน่ง</dt><dd><i class="sw" style="background:${p.color}"></i></dd><dt>นัดซ้อม</dt><dd>${E(p.date)||'ยังไม่กำหนด'}</dd><dt>หมายเหตุ</dt><dd>${E(p.note)||'-'}</dd><dt>สมาชิก</dt><dd>${ms.map(a=>E(a.name)).join(', ')||'ยังไม่มี'}</dd></dl><div class="ac"><button class="bt g" onclick="close()">ปิด</button><button class="bt" ${ok?'':'disabled'} onclick="applyForm('${id}')">สมัครตำแหน่งนี้</button></div>`)}
+function applyForm(id){const p=pos(id),m=S.me;modal(`<h3>สมัคร ${E(p.name)}</h3><div class="fg">${f('f_n','ชื่อ-นามสกุล',m.name||'')}${f('f_s','รหัสนักเรียน',m.sid||'')}${f('f_c','ชั้นเรียน',m.cls||'')}${f('f_r','ห้องเรียน',m.room||'')}${f('f_p','เบอร์โทรศัพท์',m.phone||'','tel')}<label class="w">ข้อมูลเพิ่มเติม<textarea id="f_x"></textarea></label></div><div class="ac"><button class="bt g" onclick="detail('${id}')">กลับ</button><button class="bt" onclick="apply('${id}')">ส่งใบสมัคร</button></div>`)}
+function apply(pid){const p=pos(pid),a={id:uid(),pid,name:v('f_n'),sid:v('f_s'),cls:v('f_c'),room:v('f_r'),phone:v('f_p'),note:v('f_x'),status:'PENDING',t:Date.now()};
+ if(!a.name||!a.sid||!a.cls||!a.room||!a.phone)return toast('กรอกข้อมูลให้ครบทุกช่อง',1);
+ if(!/^0\d{8,9}$/.test(a.phone.replace(/\D/g,'')))return toast('เบอร์โทรศัพท์ไม่ถูกต้อง',1);
+ if(p.open!='open')return toast('ตำแหน่งนี้ยังไม่เปิดรับสมัคร',1);
+ if(used(p)>=p.cap)return toast('ตำแหน่งนี้เต็มแล้ว',1);
+ const my=S.apps.filter(x=>x.sid==a.sid&&act(x.status));
+ if(my.some(x=>x.pid==pid))return toast('คุณสมัครตำแหน่งนี้ไปแล้ว',1);
+ if(my.length>=S.maxPer)return toast(`สมัครได้สูงสุด ${S.maxPer} ตำแหน่งต่อคน`,1);
+ S.apps.push(a);S.me={sid:a.sid,name:a.name,cls:a.cls,room:a.room,phone:a.phone};lg(`${a.name} สมัคร ${p.code}`);save();close();render();toast('ส่งใบสมัครแล้ว รอหัวหน้าสีอนุมัติ')}
+function setApp(id,s){const a=S.apps.find(x=>x.id==id);a.status=s;lg(`${a.name}: ${AL[s]}`);save();render();toast(AL[s])}
+function submitAthlete(){if(S.role!='student')return toast('บัญชีนักเรียนเท่านั้นที่สมัครได้',1);const a={id:uid(),name:v('ath_name'),sid:v('ath_sid'),cls:v('ath_cls'),room:v('ath_room'),phone:v('ath_phone'),sport:v('ath_sport'),status:'PENDING',t:Date.now()};if(!a.name||!a.sid||!a.cls||!a.room||!a.phone||!a.sport)return toast('กรอกข้อมูลให้ครบทุกช่อง',1);if(!/^0\d{8,9}$/.test(a.phone.replace(/\D/g,'')))return toast('เบอร์โทรศัพท์ไม่ถูกต้อง',1);if(S.athleteApplications.some(x=>x.sid==a.sid&&x.sport==a.sport&&['PENDING','APPROVED'].includes(x.status)))return toast('คุณสมัครกีฬานี้ไว้แล้ว',1);S.athleteApplications.push(a);S.me={...S.me,sid:a.sid,name:a.name,cls:a.cls,room:a.room,phone:a.phone};recordAudit('สมัครนักกีฬา',`${a.name} (${a.sid}) สมัคร ${a.sport}`,`${a.name} (${a.sid})`);save();render();toast('ส่งใบสมัครแล้ว รอเฮดกีฬาคัดเลือก')}
+function setAthleteStatus(id,status){if(!sportsManager())return toast('เฉพาะผู้ดูแลกีฬาเท่านั้น',1);if(!['APPROVED','REJECTED'].includes(status))return;const a=S.athleteApplications.find(x=>x.id==id);if(!a)return;a.status=status;a.reviewedAt=Date.now();a.reviewedBy=RN[S.role];const decision=status=='APPROVED'?'ผ่านคัดเลือก':'ไม่ผ่านคัดเลือก';recordAudit('คัดเลือกนักกีฬา',`${decision}: ${a.name} (${a.sid}) · ${a.sport}`);lg(`${a.name} (${a.sport}): ${decision}`);save();render();toast(status=='APPROVED'?'ผ่านคัดเลือกแล้ว':'บันทึกผลคัดเลือกแล้ว')}
+function removeAthleteFromTeam(id){if(!sportsManager())return toast('เฉพาะผู้ดูแลกีฬาเท่านั้น',1);const a=S.athleteApplications.find(x=>x.id==id&&x.status=='APPROVED');if(!a)return toast('ไม่พบสมาชิกในทีม',1);ask(`นำ ${a.name} ออกจากทีม ${a.sport}?`,()=>{a.status='REMOVED';a.removedAt=Date.now();a.removedBy=RN[S.role];recordAudit('นำออกจากทีมกีฬา',`${a.name} (${a.sid}) · ${a.sport}`);lg(`นำ ${a.name} ออกจากทีม ${a.sport}`);save();render();toast('นำออกจากทีมแล้ว')})}
+function athletesView(){const apps=S.athleteApplications.slice().sort((a,b)=>b.t-a.t),label={PENDING:'รอคัดเลือก',APPROVED:'อยู่ในทีม',REJECTED:'ไม่ผ่านคัดเลือก',REMOVED:'นำออกจากทีม'};if(sportsManager()){return`<div class="stats">${[['ใบสมัครทั้งหมด',apps.length],['รอคัดเลือก',apps.filter(a=>a.status=='PENDING').length],['ผ่านคัดเลือก',apps.filter(a=>a.status=='APPROVED').length]].map(([name,count])=>`<div><b>${count}</b><span>${name}</span></div>`).join('')}</div><div class="card tw"><table><tr><th>ชื่อ</th><th>รหัสนักเรียน</th><th>ชั้น/ห้อง</th><th>กีฬา</th><th>โทรศัพท์</th><th>สถานะ</th><th>จัดการ</th></tr>${apps.map(a=>`<tr><td>${E(a.name)}</td><td>${E(a.sid)}</td><td>${E(a.cls)}/${E(a.room)}</td><td>${E(a.sport)}</td><td>${E(a.phone)}</td><td>${label[a.status]||E(a.status)}</td><td>${a.status=='PENDING'?`<button class="ib" onclick="setAthleteStatus('${a.id}','APPROVED')">ผ่าน</button> <button class="ib" onclick="setAthleteStatus('${a.id}','REJECTED')">ไม่ผ่าน</button>`:a.status=='APPROVED'?`<button class="ib" onclick="removeAthleteFromTeam('${a.id}')">นำออก</button>`:'-'}</td></tr>`).join('')||'<tr><td colspan="7" class="mu">ยังไม่มีใบสมัครนักกีฬา</td></tr>'}</table></div>`}const own=apps.filter(a=>a.sid==S.me.sid&&S.me.sid);return`<section class="card"><h3>สมัครคัดตัวนักกีฬา</h3><div class="fg">${f('ath_name','ชื่อ-นามสกุล',S.me.name||'')}${f('ath_sid','รหัสนักเรียน',S.me.sid||'')}${f('ath_cls','ชั้นเรียน',S.me.cls||'')}${f('ath_room','ห้องเรียน',S.me.room||'')}${f('ath_phone','เบอร์โทรศัพท์',S.me.phone||'','tel')}<label>กีฬาที่สมัคร<select id="ath_sport">${S.sports.map(s=>`<option value="${E(s)}">${E(s)}</option>`).join('')}</select></label></div><div class="ac"><button class="bt" onclick="submitAthlete()">ส่งใบสมัคร</button></div></section><section class="card"><h3>สถานะการสมัครของฉัน</h3>${own.map(a=>`<div class="br"><span>${E(a.sport)}</span><span>${label[a.status]||E(a.status)}</span><span>${ft(a.t)}</span></div>`).join('')||'<span class="mu">ยังไม่มีใบสมัคร</span>'}</section>`}
+function athletesView(){const apps=S.athleteApplications.slice().sort((a,b)=>b.t-a.t),label={PENDING:'รอคัดเลือก',APPROVED:'ผ่านคัดเลือก',REJECTED:'ไม่ผ่านคัดเลือก'};if(sportsManager()){return`<div class="stats">${[['ใบสมัครทั้งหมด',apps.length],['รอคัดเลือก',apps.filter(a=>a.status=='PENDING').length],['ผ่านคัดเลือก',apps.filter(a=>a.status=='APPROVED').length]].map(([name,count])=>`<div><b>${count}</b><span>${name}</span></div>`).join('')}</div><div class="card tw"><table><tr><th>ชื่อ</th><th>รหัสนักเรียน</th><th>ชั้น/ห้อง</th><th>กีฬา</th><th>โทรศัพท์</th><th>สถานะ</th><th>คัดเลือก</th></tr>${apps.map(a=>`<tr><td>${E(a.name)}</td><td>${E(a.sid)}</td><td>${E(a.cls)}/${E(a.room)}</td><td>${E(a.sport)}</td><td>${E(a.phone)}</td><td>${label[a.status]||E(a.status)}</td><td>${a.status=='PENDING'?`<button class="ib" onclick="setAthleteStatus('${a.id}','APPROVED')">ผ่าน</button> <button class="ib" onclick="setAthleteStatus('${a.id}','REJECTED')">ไม่ผ่าน</button>`:'-'}</td></tr>`).join('')||'<tr><td colspan="7" class="mu">ยังไม่มีใบสมัครนักกีฬา</td></tr>'}</table></div>`}const own=apps.filter(a=>a.sid==S.me.sid&&S.me.sid);return`<section class="card"><h3>สมัครคัดตัวนักกีฬา</h3><div class="fg">${f('ath_name','ชื่อ-นามสกุล',S.me.name||'')}${f('ath_sid','รหัสนักเรียน',S.me.sid||'')}${f('ath_cls','ชั้นเรียน',S.me.cls||'')}${f('ath_room','ห้องเรียน',S.me.room||'')}${f('ath_phone','เบอร์โทรศัพท์',S.me.phone||'','tel')}<label>กีฬาที่สมัคร<select id="ath_sport">${S.sports.map(s=>`<option value="${E(s)}">${E(s)}</option>`).join('')}</select></label></div><div class="ac"><button class="bt" onclick="submitAthlete()">ส่งใบสมัคร</button></div></section><section class="card"><h3>สถานะการสมัครของฉัน</h3>${own.map(a=>`<div class="br"><span>${E(a.sport)}</span><span>${label[a.status]||E(a.status)}</span><span>${ft(a.t)}</span></div>`).join('')||'<span class="mu">ยังไม่มีใบสมัคร</span>'}</section>`}
+function auditView(){if(!sportsManager())return`<div class="card">เฉพาะผู้ดูแลกีฬาและผู้ดูแลระบบเท่านั้น</div>`;const rows=(S.audit||[]).slice();return`<div class="card tw"><h3>ประวัติการทำรายการ</h3><table><tr><th>เวลา</th><th>ผู้ทำรายการ</th><th>บทบาท</th><th>รายการ</th><th>รายละเอียด</th></tr>${rows.map(a=>`<tr><td>${ft(a.t)}</td><td>${E(a.actor)}</td><td>${E(a.role)}</td><td>${E(a.action)}</td><td>${E(a.detail)}</td></tr>`).join('')||'<tr><td colspan="5" class="mu">ยังไม่มีประวัติ</td></tr>'}</table></div>`}
+const dutyStatus={PENDING:'รออนุมัติ',APPROVED:'อนุมัติแล้ว',REJECTED:'ไม่ผ่านการคัดเลือก',CANCELLED:'ยกเลิก',REMOVED:'นำออกจากทีม'};
+function lookupDuty(){dutySid=$('#dutySid').value.trim();render()}
+function dutyView(){const parade=dutySid?S.apps.filter(a=>a.sid==dutySid&&a.status!='CANCELLED'):[],athletes=dutySid?S.athleteApplications.filter(a=>a.sid==dutySid):[],hasResults=parade.length||athletes.length;return`<section class="card"><h3>เช็กหน้าที่และผลสมัคร</h3><div class="bar"><label style="max-width:320px">รหัสนักเรียน<input id="dutySid" inputmode="numeric" autocomplete="off" value="${E(dutySid)}" placeholder="กรอกรหัสนักเรียน" onkeydown="if(event.key==='Enter'){event.preventDefault();lookupDuty()}"></label><button class="bt" onclick="lookupDuty()">ค้นหา</button></div></section>${dutySid?hasResults?`${parade.length?`<section class="card"><h3>หน้าที่ในขบวน</h3>${parade.map(a=>{const p=pos(a.pid);return`<div class="card"><b>${E(a.name)}</b> <span class="mu">${dutyStatus[a.status]||a.status}</span>${p&&a.status=='APPROVED'?`<dl><dt>ตำแหน่ง</dt><dd>${E(p.name)} (${E(p.code)})</dd><dt>แถว/ลำดับ</dt><dd>${p.row}/${p.order}</dd><dt>หน้าที่</dt><dd>${E(p.duty)||'-'}</dd><dt>ชุด/อุปกรณ์</dt><dd>${E(p.costume)||'-'}</dd></dl>`:''}</div>`}).join('')}</section>`:''}${athletes.length?`<section class="card"><h3>ผลสมัครกีฬา</h3>${athletes.map(a=>`<div class="br"><b>${E(a.sport)}</b><span>${dutyStatus[a.status]||E(a.status)}</span><span>${a.reviewedAt?ft(a.reviewedAt):ft(a.t)}</span></div>`).join('')}</section>`:''}`:'<section class="card mu">ไม่พบข้อมูลของรหัสนักเรียนนี้</section>':''}`}
+const ft=t=>new Date(t).toLocaleString('th-TH',{dateStyle:'short',timeStyle:'short'});
+const V={
+map:()=>`${stf()?`<div class="bar"><button class="ib ${S.mode=='free'?'on':''}" onclick="setMode('free')">ลากวางอิสระ</button><button class="ib ${S.mode=='row'?'on':''}" onclick="setMode('row')">จัดเป็นแถว</button><button class="ib" onclick="undo()">Undo</button><button class="ib" onclick="redo()">Redo</button></div>`:''}<div class="bar"><b>ทิศทางการเดิน: ไปข้างหน้า (แถว 1 อยู่หน้าสุด)</b>${legend()}${S.mode=='free'?`<span>ซูม <button class="ib" onclick="zoom=Math.max(.4,zoom-.1);render()">−</button> <button class="ib" onclick="zoom=Math.min(2,zoom+.1);render()">+</button></span>`:''}</div>${mapH(stf())}<p class="mu">${stf()?'ลากตำแหน่งเพื่อจัดผัง แตะตำแหน่งเพื่อแก้ไขรายละเอียด':'แตะตำแหน่งเพื่อดูรายละเอียดและสมัคร'}</p>`,
+athletes:()=>athletesView(),
+audit:()=>auditView(),
+duty:()=>dutyView(),
+mine:()=>{const l=S.apps.filter(a=>a.sid==S.me.sid&&S.me.sid);return`<div class="card"><label>รหัสนักเรียนของคุณ<input id="ms" value="${E(S.me.sid||'')}" onchange="S.me.sid=this.value.trim();save();render()"></label></div>${l.length?l.map(a=>`<div class="card"><b>${E(pos(a.pid)?.name||'ตำแหน่งถูกลบ')}</b> <span class="pill s-${a.status=='APPROVED'?'AVAILABLE':a.status=='PENDING'?'ALMOST_FULL':'CLOSED'}">${AL[a.status]}</span><p class="mu">ส่งเมื่อ ${ft(a.t)}</p>${act(a.status)?`<button class="bt g" onclick="ask('ยกเลิกใบสมัครนี้?',()=>setApp('${a.id}','CANCELLED'))">ยกเลิกใบสมัคร</button>`:''}</div>`).join(''):'<div class="card">ยังไม่มีใบสมัคร เปิดผังขบวนแล้วแตะตำแหน่งที่สนใจ</div>'}`},
+dash:()=>{const A=S.apps,rs=rowNums(),tot=S.pos.reduce((s,p)=>s+p.cap,0),fu=S.pos.filter(p=>used(p)>=p.cap).length;return`<div class="stats">${[['ตำแหน่ง',S.pos.length],['แถว',rs.length],['ใบสมัครทั้งหมด',A.length],['รอตรวจสอบ',A.filter(a=>a.status=='PENDING').length],['อนุมัติแล้ว',A.filter(a=>a.status=='APPROVED').length],['ตำแหน่งเต็ม',fu],['ตำแหน่งว่าง',S.pos.length-fu],['ที่นั่งทั้งหมด',tot]].map(([l,n])=>`<div><b>${n}</b><span>${l}</span></div>`).join('')}</div>
+<div class="card"><h3>ผู้สมัครแต่ละตำแหน่ง</h3>${S.pos.map(p=>`<div class="br"><span>${E(p.name)}</span><i><em style="width:${Math.min(100,used(p)/p.cap*100)}%"></em></i><span>${used(p)}/${p.cap}</span></div>`).join('')}</div>
+<div class="card"><h3>สมาชิกที่อนุมัติแล้วแยกตามแถว</h3>${rs.map(r=>{const n=inRow(r).reduce((s,p)=>s+appr(p),0),c=inRow(r).reduce((s,p)=>s+p.cap,0);return`<div class="br"><span>แถว ${r}</span><i><em style="width:${c?n/c*100:0}%"></em></i><span>${n}/${c}</span></div>`}).join('')}</div>
+<div class="card"><h3>ตั้งค่า</h3><label style="max-width:260px">สมัครได้สูงสุดกี่ตำแหน่งต่อคน<input type="number" min="1" value="${S.maxPer}" onchange="S.maxPer=Math.max(1,+this.value||1);save();toast('บันทึกแล้ว')"></label>${S.role=='admin'?`<div class="ac" style="justify-content:flex-start"><button class="bt g" onclick="ask('ล้างข้อมูลทั้งหมดและกลับเป็นผังตัวอย่าง?',()=>{S=seed();S.role='admin';hist=[];fut=[];save();render()})">ล้างข้อมูลและเริ่มใหม่</button></div>`:''}<p class="mu">ข้อมูลเก็บในเบราว์เซอร์เครื่องนี้ ยังไม่เชื่อมฐานข้อมูลกลาง</p></div>
+<div class="card"><h3>กิจกรรมล่าสุด</h3>${S.log.slice(0,8).map(l=>`<div>${ft(l.t)} ${E(l.by)}: ${E(l.m)}</div>`).join('')||'<span class="mu">ยังไม่มีกิจกรรม</span>'}</div>`},
+build:()=>`<div class="bar"><button class="ib ${S.mode=='free'?'on':''}" onclick="setMode('free')">Free Layout</button><button class="ib ${S.mode=='row'?'on':''}" onclick="setMode('row')">Row Layout</button><button class="ib" onclick="undo()">Undo</button><button class="ib" onclick="redo()">Redo</button>${S.mode=='free'?`<button class="ib" onclick="addPos(rowNums().pop()||1)">เพิ่มตำแหน่ง</button><button class="ib" onclick="zoom=Math.max(.4,zoom-.1);render()">ซูมออก</button><button class="ib" onclick="zoom=Math.min(2,zoom+.1);render()">ซูมเข้า</button><button class="ib" onclick="zoom=1;render()">รีเซ็ตมุมมอง</button><button class="ib ${grid?'on':''}" onclick="grid=!grid;render()">กริด</button><button class="ib" onclick="try{document.querySelector('.cvw').requestFullscreen()}catch(e){}">เต็มจอ</button><button class="ib" onclick="selA(p=>p.rot=((p.rot||0)+15)%360)">หมุน</button><button class="ib" onclick="selA(p=>{p.w+=20;p.h+=15})">ขยาย</button><button class="ib" onclick="selA(p=>{p.w=Math.max(80,p.w-20);p.h=Math.max(60,p.h-15)})">ย่อ</button><button class="ib" onclick="sel?editPos(sel):toast('แตะเลือกตำแหน่งก่อน',1)">แก้ไขที่เลือก</button>`:`<button class="ib" onclick="addPos()">เพิ่มแถวใหม่</button>`}<span>บันทึกอัตโนมัติ</span></div>${S.mode=='free'?'<p class="mu">ลากตำแหน่งเพื่อย้าย แตะเพื่อเลือก ใช้ได้ทั้งเมาส์และหน้าจอสัมผัส</p>':''}${mapH(true)}`,
+apps:()=>{const l=S.apps.filter(a=>!Af||a.status==Af).sort((a,b)=>b.t-a.t);return`<div class="bar"><label>กรองสถานะ<select onchange="Af=this.value;render()"><option value="">ทั้งหมด</option>${Object.entries(AL).map(([k,t])=>`<option value="${k}" ${Af==k?'selected':''}>${t}</option>`).join('')}</select></label></div><div class="card tw"><table><tr><th>ชื่อ</th><th>รหัส</th><th>ชั้น/ห้อง</th><th>ตำแหน่ง</th><th>สถานะ</th><th></th></tr>${l.map(a=>`<tr><td>${E(a.name)}</td><td>${E(a.sid)}</td><td>${E(a.cls)}/${E(a.room)}</td><td>${E(pos(a.pid)?.name||'-')}</td><td>${AL[a.status]}</td><td>${a.status=='PENDING'?`<button class="ib" onclick="setApp('${a.id}','APPROVED')">อนุมัติ</button> <button class="ib" onclick="setApp('${a.id}','REJECTED')">ปฏิเสธ</button>`:''}</td></tr>`).join('')||'<tr><td colspan="6" class="mu">ยังไม่มีใบสมัคร</td></tr>'}</table></div>`},
+home:()=>homeView(),
+sp:()=>sportsView(),
+mem:()=>`<div class="bar"><input style="max-width:220px" placeholder="ค้นหาชื่อหรือรหัส" value="${E(Mq)}" oninput="Mq=this.value;$('#mt').innerHTML=memRows()"><select style="max-width:180px" onchange="Mr=this.value;$('#mt').innerHTML=memRows()"><option value="">ทุกแถว</option>${rowNums().map(r=>`<option value="${r}" ${Mr==r?'selected':''}>แถว ${r}</option>`).join('')}</select><button class="ib" onclick="copyList()">คัดลอกรายชื่อ (วางใน Excel)</button></div><div class="card tw"><table><tr><th>ชื่อ</th><th>รหัส</th><th>ชั้น/ห้อง</th><th>โทร</th><th>ตำแหน่ง</th><th>แถว</th><th></th></tr><tbody id="mt">${memRows()}</tbody></table></div>`};
+const memList=()=>S.apps.filter(a=>a.status=='APPROVED'&&pos(a.pid)&&(!Mr||pos(a.pid).row==Mr)&&(!Mq||(a.name+a.sid).includes(Mq)));
+const memRows=()=>memList().map(a=>`<tr><td>${E(a.name)}</td><td>${E(a.sid)}</td><td>${E(a.cls)}/${E(a.room)}</td><td>${E(a.phone)}</td><td>${E(pos(a.pid).name)}</td><td>${pos(a.pid).row}</td><td><button class="ib" onclick="ask('ลบสมาชิกคนนี้ออกจากตำแหน่ง?',()=>setApp('${a.id}','CANCELLED'))">ลบ</button></td></tr>`).join('')||'<tr><td colspan="7" class="mu">ไม่พบสมาชิก</td></tr>';
+function copyList(){const t=['ชื่อ\tรหัส\tชั้น\tห้อง\tโทร\tตำแหน่ง\tแถว',...memList().map(a=>[a.name,a.sid,a.cls,a.room,a.phone,pos(a.pid).name,pos(a.pid).row].join('\t'))].join('\n');modal(`<h3>รายชื่อสมาชิก</h3><p class="mu">เลือกทั้งหมดแล้วคัดลอก วางลง Excel หรือ Google Sheets ได้ทันที</p><textarea id="tsv" style="min-height:180px" readonly>${E(t)}</textarea><div class="ac"><button class="bt" onclick="$('#tsv').select();try{navigator.clipboard.writeText($('#tsv').value)}catch(e){}">คัดลอก</button></div>`);}
+const RL={wait:'รอแข่ง',win:'ชนะ',lose:'แพ้',draw:'เสมอ'},RC={wait:'CLOSED',win:'AVAILABLE',lose:'FULL',draw:'ALMOST_FULL'},stf=()=>['admin','president'].includes(S.role),sportsManager=()=>Boolean(authUser&&['admin','president','sportsHead'].includes(S.role));
+function openSport(s){selectedSport=s;render()}
+function sportsView(){const M=S.matches.slice().sort((a,b)=>(a.date||'9').localeCompare(b.date||'9')||(a.time||'').localeCompare(b.time||'')),c=r=>M.filter(m=>m.res==r).length;
+ const canEdit=sportsManager(),toolbar=`<div class="bar"><b>ชนะ ${c('win')}</b><b>แพ้ ${c('lose')}</b><b>เสมอ ${c('draw')}</b><b>รอแข่ง ${c('wait')}</b>${canEdit?`<button class="bt" onclick="matchForm()">เพิ่มนัดแข่ง</button><button class="ib" onclick="sportForm()">เพิ่มกีฬา</button>`:''}</div>`;
+ if(!selectedSport||!S.sports.includes(selectedSport))return`${toolbar}<h2>กีฬา</h2><div class="grid">${S.sports.map(s=>{const players=S.athleteApplications.filter(a=>a.sport==s&&a.status=='APPROVED');return`<button class="pc" data-sport="${E(s)}" onclick="openSport(this.dataset.sport)"><div><b>${E(s)}</b><br><span class="mu">${M.filter(m=>m.sport==s).length} นัดแข่ง · ${players.length} คน</span><br><small>${players.length?players.map(a=>E(a.name)).join(', '):'ยังไม่มีนักกีฬาที่ผ่านคัดเลือก'}</small></div></button>`}).join('')}</div>`;
+ const sport=selectedSport,L=M.filter(m=>m.sport==sport),team=S.athleteApplications.filter(a=>a.sport==sport&&a.status=='APPROVED'),n=r=>L.filter(m=>m.res==r).length;
+ const roster=`<section class="card"><h3>รายชื่อนักกีฬาในทีม (${team.length})</h3>${team.map(a=>`<div class="br" style="grid-template-columns:1fr auto auto"><span><b>${E(a.name)}</b> <span class="mu">${E(a.cls)}/${E(a.room)}</span></span>${canEdit?`<button class="ib" onclick="removeAthleteFromTeam('${a.id}')">นำออก</button>`:''}</div>`).join('')||'<span class="mu">ยังไม่มีนักกีฬาที่ผ่านคัดเลือก</span>'}</section>`;
+ return`${toolbar}<div class="bar"><button class="ib" onclick="selectedSport='';render()">← กีฬาทั้งหมด</button><h2 style="margin:0">${E(sport)}</h2><span>ชนะ ${n('win')} · แพ้ ${n('lose')} · เสมอ ${n('draw')} · รอแข่ง ${n('wait')}</span></div>${roster}<div class="card tw"><table><tr><th>วันที่</th><th>เวลา</th><th>คู่แข่ง</th><th>สถานที่</th><th>คะแนน</th><th>ผล</th>${canEdit?'<th></th>':''}</tr>${L.map(m=>`<tr><td>${m.date?fd(m.date):'-'}</td><td>${E(m.time)||'-'}</td><td>${E(m.opp)}</td><td>${E(m.place)||'-'}</td><td>${m.rs!==''&&m.ms!==''?E(m.rs)+'-'+E(m.ms):'-'}</td><td><span class="pill s-${RC[m.res]}">${RL[m.res]}</span></td>${canEdit?`<td><button class="ib" onclick="matchForm('${m.id}')">แก้ไข</button></td>`:''}</tr>`).join('')||`<tr><td colspan="${canEdit?7:6}" class="mu">ยังไม่มีนัดแข่ง${canEdit?' กดเพิ่มนัดแข่งด้านบน':''}</td></tr>`}</table></div>`}
+function sportsOld(){const M=S.matches,c=r=>M.filter(m=>m.res==r).length;
+ return`<div class="stats">${[['ชนะ',c('win')],['แพ้',c('lose')],['เสมอ',c('draw')],['รอแข่ง',c('wait')]].map(([l,n])=>`<div><b>${n}</b><span>${l}</span></div>`).join('')}</div>${stf()?`<div class="bar"><button class="bt" onclick="matchForm()">เพิ่มนัดแข่ง</button><button class="bt g" onclick="sportForm()">เพิ่มชนิดกีฬา</button></div>`:''}`+S.sports.map(s=>{const l=M.filter(m=>m.sport==s).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)),w=l.filter(m=>m.res=='win').length,d=l.filter(m=>m.res=='draw').length,x=l.filter(m=>m.res=='lose').length;
+ return`<div class="card"><h3>${E(s)} <span class="mu" style="font-size:13px;font-weight:400">ชนะ ${w} แพ้ ${x} เสมอ ${d}</span></h3>${l.map(m=>`<div class="br" style="grid-template-columns:1fr auto"><span>${m.date?E(new Date(m.date).toLocaleDateString('th-TH',{dateStyle:'medium'})):'ยังไม่กำหนดวัน'} ${E(m.time)} ${E(m.place)}<br>สีแดง พบ ${E(m.opp)} ${m.rs!==''&&m.ms!==''?`(${E(m.rs)}-${E(m.ms)})`:''}</span><span><span class="pill s-${RC[m.res]}">${RL[m.res]}</span>${stf()?` <button class="ib" onclick="matchForm('${m.id}')">แก้ไข</button>`:''}</span></div>`).join('')||'<span class="mu">ยังไม่มีนัดแข่ง</span>'}</div>`}).join('')}
+function matchForm(id){if(!sportsManager())return toast('เฉพาะผู้ดูแลกีฬาเท่านั้น',1);const m=S.matches.find(x=>x.id==id)||{sport:selectedSport||S.sports[0],opp:'',date:'',time:'',place:'',rs:'',ms:'',res:'wait'};
+ modal(`<h3>${id?'แก้ไข':'เพิ่ม'}นัดแข่ง</h3><div class="fg"><label>กีฬา<select id="m_s">${S.sports.map(s=>`<option ${m.sport==s?'selected':''}>${E(s)}</option>`).join('')}</select></label>${f('m_o','คู่แข่ง (คณะสีอื่น)',m.opp)}${f('m_d','วันที่แข่ง',m.date,'date')}${f('m_t','เวลา',m.time,'time')}${f('m_p','สถานที่',m.place)}<label>ผล<select id="m_r">${Object.entries(RL).map(([k,t])=>`<option value="${k}" ${m.res==k?'selected':''}>${t}</option>`).join('')}</select></label>${f('m_a','คะแนนสีแดง',m.rs,'number')}${f('m_b','คะแนนคู่แข่ง',m.ms,'number')}</div><div class="ac"><button class="bt g" onclick="close()">ปิด</button>${id?`<button class="bt g" onclick="ask('ลบนัดแข่งนี้?',()=>delMatch('${id}'))">ลบ</button>`:''}<button class="bt" onclick="saveMatch('${id||''}')">บันทึก</button></div>`)}
+function saveMatch(id){if(!sportsManager())return toast('เฉพาะผู้ดูแลกีฬาเท่านั้น',1);const o={sport:v('m_s'),opp:v('m_o'),date:v('m_d'),time:v('m_t'),place:v('m_p'),rs:v('m_a'),ms:v('m_b'),res:v('m_r')};if(!o.opp)return toast('กรอกชื่อคู่แข่ง',1);if(o.rs!==''&&o.ms!=='')o.res=+o.rs>+o.ms?'win':+o.rs<+o.ms?'lose':'draw';if(id)Object.assign(S.matches.find(x=>x.id==id),o);else S.matches.push({id:uid(),...o});recordAudit(id?'แก้ไขนัดกีฬา':'เพิ่มนัดกีฬา',`${o.sport} พบ ${o.opp}`);lg(`บันทึกนัดแข่ง ${o.sport} พบ ${o.opp}`);save();close();render();toast('บันทึกนัดแข่งแล้ว')}
+function delMatch(id){if(!sportsManager())return toast('เฉพาะผู้ดูแลกีฬาเท่านั้น',1);const m=S.matches.find(x=>x.id==id);if(m)recordAudit('ลบนัดกีฬา',`${m.sport} พบ ${m.opp}`);S.matches=S.matches.filter(x=>x.id!=id);save();render()}
+function sportForm(){if(!sportsManager())return toast('เฉพาะผู้ดูแลกีฬาเท่านั้น',1);modal(`<h3>เพิ่มกีฬา</h3>${f('sn','ชื่อกีฬา','')}<div class="ac"><button class="bt g" onclick="close()">ปิด</button><button class="bt" onclick="addSport()">เพิ่ม</button></div>`)}
+function addSport(){if(!sportsManager())return toast('เฉพาะผู้ดูแลกีฬาเท่านั้น',1);const name=v('sn');if(!name)return toast('กรอกชื่อกีฬา',1);if(S.sports.includes(name))return toast('มีกีฬานี้อยู่แล้ว',1);S.sports.push(name);recordAudit('เพิ่มกีฬา',name);save();close();render();toast('เพิ่มกีฬาแล้ว')}
+const fd=d=>new Date(d).toLocaleDateString('th-TH',{dateStyle:'medium'});
+function go(t){tab=t;render();scrollTo(0,0)}
+function landing(){return`<div class="fb"><section class="h2"><div class="hi"><h2 class="wm px">RED</h2><p style="margin:10px 0 24px;font-size:18px">กิจกรรมและกีฬาสี คณะสีแดง</p><button class="bt" onclick="go('sp')">ดูกีฬา</button></div></section>
+<section class="sec"><h2 class="mfh">แนะนำ</h2><p class="mfp">เลือกดูข้อมูลที่สนใจ แล้วกดเข้าไปยังหน้าที่ต้องการ</p></section>
+${committeeSection()}
+<section class="sec" style="padding-top:40px;padding-bottom:40px"><div class="cta" style="justify-content:center"><button class="bt" onclick="go('athletes')">สมัครนักกีฬา</button><button class="bt g" onclick="go('sp')">ดูกีฬา</button></div></section>
+<footer class="ft"><div class="ftl"><span>ลิงก์</span><span><a onclick="go('sp')">ตารางแข่ง</a> &nbsp; <a onclick="go('${stf()?'apps':'mine'}')">${stf()?'ใบสมัคร':'ใบสมัครของฉัน'}</a></span></div><h2 class="ftw px">RED</h2><div class="fb2"><b class="px">Red parade</b><span>ข้อมูลเก็บในเบราว์เซอร์เครื่องนี้</span></div><div class="socialFoot"><span class="socialTitle">ติดตามคณะสีแดง</span><div class="socialLinks"><a class="socialLink" href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer"><span class="socialIcon ig" aria-hidden="true">◎</span><span>Instagram</span></a><a class="socialLink" href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer"><span class="socialIcon tt" aria-hidden="true">♪</span><span>TikTok</span></a></div></div></footer></div>`}
+function homeView(){return landing()}
+function homeOld(){const fr=S.pos.reduce((s,p)=>s+Math.max(0,p.cap-used(p)),0),tot=S.pos.reduce((s,p)=>s+p.cap,0),M=S.matches,W=M.filter(m=>m.res=='win').length,L=M.filter(m=>m.res=='lose').length,ap=S.apps.filter(a=>a.status=='APPROVED').length,
+ nx=M.filter(m=>m.res=='wait').sort((a,b)=>(a.date||'9').localeCompare(b.date||'9'))[0],ls=M.filter(m=>m.res!='wait').slice(-1)[0],
+ dots=rowNums().map(r=>`<div class="fr">${inRow(r).map(p=>`<i class="s-${stk(p)}" title="${E(p.name)}"></i>`).join('')}</div>`).join('');
+ return`<section class="hero"><div><h2>เลือกตำแหน่ง<br>ของคุณในขบวน</h2><p class="lead">ดูผังขบวน ชุด และหน้าที่ของแต่ละตำแหน่ง แล้วสมัครได้เลย ผลการแข่งขันอยู่ที่แท็บกีฬา</p><div class="cta"><button class="bt wh" onclick="go('gal')">เลือกตำแหน่ง</button><button class="bt ol" onclick="go('map')">ดูผังขบวน</button></div></div><div class="fm" aria-hidden="true">${dots}<span>ที่นั่งว่าง ${fr} จาก ${tot} ที่นั่ง จุดสีแสดงสถานะแต่ละตำแหน่ง</span></div></section>
+<div class="stats big">${[['ที่นั่งว่าง (จาก '+tot+')',fr],['สมาชิกที่อนุมัติ',ap],['ชนะ',W],['แพ้',L]].map(([l,n])=>`<div><b>${n}</b><span>${l}</span></div>`).join('')}</div>
+ <div class="two"><div class="card" style="cursor:pointer" onclick="go('sp')"><h3>นัดแข่งถัดไป</h3>${nx?`<p class="big2">${E(nx.sport)} พบ ${E(nx.opp)}</p><p class="mu">${nx.date?fd(nx.date):'ยังไม่กำหนดวัน'} ${E(nx.time)} ${E(nx.place)}</p>`:'<p class="mu">ยังไม่มีนัดแข่ง'+(stf()?' ไปที่แท็บกีฬาเพื่อเพิ่ม':'')+'</p>'}</div><div class="card" style="cursor:pointer" onclick="go('sp')"><h3>ผลล่าสุด</h3>${ls?`<p class="big2">${E(ls.sport)} <span class="pill s-${RC[ls.res]}">${RL[ls.res]}</span></p><p class="mu">พบ ${E(ls.opp)} ${ls.rs!==''&&ls.ms!==''?E(ls.rs)+'-'+E(ls.ms):''}</p>`:'<p class="mu">ยังไม่มีผลการแข่ง</p>'}</div></div>`}
+function render(){S.matches=S.matches||[];S.sports=S.sports||['ฟุตบอล','บาสเกตบอล','วอลเลย์บอล','ตะกร้อ','แบดมินตัน','เปตอง','กรีฑา','ชักเชือก'];S.athleteApplications=S.athleteApplications||[];const T=S.role=='student'?TS:S.role=='sportsHead'?HF:TF;if(!T.some(t=>t[0]==tab))tab='home';renderAuthUi();
+ $('#nav').innerHTML=T.map(([k,l])=>`<button class="${k==tab?'on':''}" onclick="tab='${k}';render()">${l}</button>`).join('');
+ const fr=S.pos.reduce((s,p)=>s+Math.max(0,p.cap-used(p)),0);$('#sub').textContent=`ที่นั่งว่าง ${fr} จาก ${S.pos.reduce((s,p)=>s+p.cap,0)} ที่นั่ง`;
+ $('#main').innerHTML=V[tab]()}
+render();
+</script></body></html>
