@@ -172,7 +172,7 @@ nav button{color:#9aa0a6}nav button.on{background:none;color:#fff;border-bottom-
 @media(max-width:520px){.socialFoot{align-items:flex-start}.socialLinks{width:100%}.socialLink{flex:1;justify-content:center}}
 @media(prefers-reduced-motion:reduce){.mr,.mk,.socialIcon,.socialFoot:before,.h2::before,.hi .wm,.hi p,.hi .bt{animation:none}.gc,.gc img,.gc .bg,.bt,.socialLink{transition:none}}
 </style></head><body>
-<header><div class="hd"><div><h1>ขบวนพาเหรดคณะสีแดง</h1><p id="sub"></p></div>
+<header><div class="hd"><div><h1>ขบวนพาเหรดคณะสีแดง</h1></div>
 <div class="tools"><span id="authIdentity" class="authIdentity">นักเรียน</span><button id="authButton" onclick="handleAuthButton()">เข้าสู่ระบบ</button></div></div>
 <nav id="nav"></nav></header>
 <main id="main"></main>
@@ -326,7 +326,6 @@ function homeOld(){const fr=S.pos.reduce((s,p)=>s+Math.max(0,p.cap-used(p)),0),t
  <div class="two"><div class="card" style="cursor:pointer" onclick="go('sp')"><h3>นัดแข่งถัดไป</h3>${nx?`<p class="big2">${E(nx.sport)} พบ ${E(nx.opp)}</p><p class="mu">${nx.date?fd(nx.date):'ยังไม่กำหนดวัน'} ${E(nx.time)} ${E(nx.place)}</p>`:'<p class="mu">ยังไม่มีนัดแข่ง'+(stf()?' ไปที่แท็บกีฬาเพื่อเพิ่ม':'')+'</p>'}</div><div class="card" style="cursor:pointer" onclick="go('sp')"><h3>ผลล่าสุด</h3>${ls?`<p class="big2">${E(ls.sport)} <span class="pill s-${RC[ls.res]}">${RL[ls.res]}</span></p><p class="mu">พบ ${E(ls.opp)} ${ls.rs!==''&&ls.ms!==''?E(ls.rs)+'-'+E(ls.ms):''}</p>`:'<p class="mu">ยังไม่มีผลการแข่ง</p>'}</div></div>`}
 function render(){S.matches=S.matches||[];S.sports=S.sports||['ฟุตบอล','บาสเกตบอล','วอลเลย์บอล','ตะกร้อ','แบดมินตัน','เปตอง','กรีฑา','ชักเชือก'];S.athleteApplications=S.athleteApplications||[];const T=S.role=='student'?TS:S.role=='sportsHead'?HF:TF;if(!T.some(t=>t[0]==tab))tab='home';renderAuthUi();
  $('#nav').innerHTML=T.map(([k,l])=>`<button class="${k==tab?'on':''}" onclick="tab='${k}';render()">${l}</button>`).join('');
- const fr=S.pos.reduce((s,p)=>s+Math.max(0,p.cap-used(p)),0);$('#sub').textContent=`ที่นั่งว่าง ${fr} จาก ${S.pos.reduce((s,p)=>s+p.cap,0)} ที่นั่ง`;
  $('#main').innerHTML=V[tab]()}
 render();
 </script></body></html>
